@@ -1,0 +1,34 @@
+#!/bin/bash
+# Last check before anything leaves this Mac. It also catches commits made with --no-verify.
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+hooks="$(cd "$(dirname "$0")" && pwd)"
+block() { echo "pre-push: $* Push blocked." >&2; exit 1; }
+url="${2:-}"
+
+command -v gitleaks >/dev/null || block "gitleaks is not installed."
+
+# The private repo must never go to a public GitHub repo
+if [ -e .private-tier ]; then
+  case "$url" in *github.com*)
+    slug="$(printf '%s' "$url" | sed -E 's#^.*github\.com[:/]##; s#\.git$##')"
+    visibility="$(gh repo view "$slug" --json visibility --jq .visibility 2>/dev/null)"
+    case "$visibility" in
+      PRIVATE | INTERNAL) ;;
+      PUBLIC) block "$slug is PUBLIC, and this is your private config." ;;
+      *) block "Could not confirm that $slug is private. Check 'gh auth status'." ;;
+    esac ;;
+  esac
+fi
+
+while read -r _ local_sha _ remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac   # deleting a branch
+  range="$local_sha"
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then range="$remote_sha..$local_sha"; fi
+  gitleaks git --redact --no-banner --log-level warn --log-opts="$range" . >&2 \
+    || block "Possible secret in the commits."
+  if [ ! -e .private-tier ]; then
+    "$hooks/../scripts/check-public" --range "$range" >&2 || block "Private details in the commits."
+  fi
+done
+exit 0

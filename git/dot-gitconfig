@@ -1,0 +1,37 @@
+# Name and email come from ~/.gitconfig.local. Without them, git refuses to commit.
+[user]
+	useConfigOnly = true
+[init]
+	defaultBranch = main
+[filter "lfs"]
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+[core]
+	excludesfile = ~/.gitignore
+	editor = vim
+  pager = delta
+[merge]
+	ff = only
+  conflictStyle = zdiff3
+[rerere]
+	enabled = true
+[fetch]
+	prune = true
+[interactive]
+  diffFilter = delta --color-only
+[delta]
+  navigate = true  # use n and N to move between diff sections
+  dark = true      # or light = true, or omit for auto-detection
+  side-by-side = true
+[push]
+  autoSetupRemote = true
+[credential]
+	helper = 
+	helper = /usr/local/share/gcm-core/git-credential-manager
+[credential "https://dev.azure.com"]
+	useHttpPath = true
+# Keep this last so private settings win. Git ignores it if the file is missing.
+[include]
+	path = ~/.gitconfig.local

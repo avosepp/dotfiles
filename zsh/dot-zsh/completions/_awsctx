@@ -1,0 +1,11 @@
+#compdef awsctx
+
+_awsctx() {
+  if [[ $CURRENT -eq 2 ]]; then
+    local -a profiles
+    profiles=($(aws configure list-profiles))
+    _describe 'profile' profiles
+  fi
+}
+
+compdef _awsctx awsctx

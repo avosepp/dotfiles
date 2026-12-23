@@ -1,0 +1,2 @@
+# Your own apps. Loaded at the end of ~/.Brewfile. For example:
+# cask "slack"

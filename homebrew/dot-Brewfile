@@ -1,0 +1,251 @@
+tap "azure/kubelogin", trusted: true
+tap "clawscli/tap", trusted: true
+tap "hashicorp/tap", trusted: true
+tap "atlassian/homebrew-acli", trusted: true
+tap "localstack/tap", trusted: true
+tap "openai/tools", trusted: true
+# OpenAI Tart
+brew "openai/tools/tart"
+brew "openai/tools/softnet"
+brew "actionlint"
+brew "shellcheck"
+# Atlassian CLI
+brew "acli"
+# Krunkit for Podman
+brew "krunkit"
+# Yubikey Manager CLI
+brew "ykman"
+# Search tool like grep, but optimized for programmers
+brew "ack"
+# Simple, modern, secure file encryption
+brew "age"
+# Plugin for encrypting files with age and PIV tokens such as YubiKeys
+brew "age-plugin-yubikey"
+# Mozilla CA certificate store
+brew "ca-certificates"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
+# Display directories as trees (with optional color/HTML output)
+brew "tree"
+# Automate deployment, configuration, and upgrading
+brew "ansible"
+# Official Amazon AWS command-line interface
+brew "awscli"
+# AWS Cloud Development Kit - framework for defining AWS infra as code
+brew "aws-cdk"
+# Helper for providing AWS credentials to workloads using their SPIFFE identity
+brew "aws-spiffe-workload-helper"
+# Microsoft Azure CLI 2.0
+cask "azure-cli"
+# Bourne-Again SHell, a UNIX command interpreter
+brew "bash"
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
+# Bash scripts that integrate bat with various command-line tools
+brew "bat-extras"
+# User-friendly launcher for Bazel
+brew "bazelisk"
+# CLI to install, manage & troubleshoot Kubernetes clusters running Cilium
+brew "cilium-cli"
+# Cloud provider for KIND clusters
+brew "cloud-provider-kind"
+# Container runtimes on MacOS (and Linux) with minimal setup
+brew "colima"
+# Create and run Linux containers using lightweight virtual machines
+brew "container"
+# Utility that creates projects from templates
+brew "cookiecutter"
+# Tool for exploring each layer in a docker image
+brew "dive"
+# Docker CLI plugin for extended build capabilities with BuildKit
+brew "docker-buildx"
+# Isolated development environments using Docker
+brew "docker-compose"
+# Platform keystore credential helper for Docker
+brew "docker-credential-helper"
+# Simple command-line tool for creating clusters on Amazon EKS
+brew "eksctl"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GitHub command-line tool
+brew "gh"
+# Distributed revision control system
+brew "git"
+# Secret scanner used by the dotfiles pre-commit hook and daily sync
+brew "gitleaks"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# Open-source build automation tool based on the Groovy and Kotlin DSL
+brew "gradle"
+# Graph visualization software from AT&T and Bell Labs
+brew "graphviz"
+# Kubernetes package manager
+brew "helm"
+# Istio configuration command-line utility
+brew "istioctl"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Kubernetes CLI To Manage Your Clusters In Style!
+brew "k9s"
+# Run local Kubernetes cluster in Docker
+brew "kind"
+# Kubernetes command-line interface
+brew "kubernetes-cli"
+# Package manager for kubectl plugins
+brew "krew"
+# Kubernetes prompt info for bash and zsh
+brew "kube-ps1"
+# Colorize your kubectl output
+brew "kubecolor"
+# Tool that can switch between kubectl contexts easily and create aliases
+brew "kubectx"
+# Kubernetes manifests validator with support for custom resources
+brew "kubeconform"
+# Kubernetes controller and tool for one-way encrypted Secrets
+brew "kubeseal"
+# Template-free customization of Kubernetes YAML manifests
+brew "kustomize"
+# Lazier way to manage everything docker
+brew "lazydocker"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Language Server for the Lua language
+brew "lua-language-server"
+# Mac App Store command-line interface
+brew "mas"
+# Collection of tools that nobody wrote when UNIX was young
+brew "moreutils"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Create, run, and share large language models (LLMs)
+brew "ollama", restart_service: :changed
+# Python dependency management tool
+brew "pipenv"
+# Tool for managing OCI containers and pods
+brew "podman"
+# Simple powerful testing with Python
+brew "pytest"
+# Python Language Server for the Language Server Protocol
+brew "python-lsp-server"
+# File browser
+brew "ranger"
+# Perl-compatible regular expression optimizer
+brew "regex-opt"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# Safe, concurrent, practical language
+brew "rust"
+# Experimental Rust compiler front-end for IDEs
+brew "rust-analyzer"
+# Work with remote images registries
+brew "skopeo"
+# Tool that can be used to retrieve and manage SVIDs on behalf of a workload
+brew "spiffe-helper"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"
+# Terraform Language Server
+brew "terraform-ls"
+# Programmatically correct mistyped console commands
+brew "thefuck"
+# Terminal multiplexer
+brew "tmux"
+# Vulnerability scanner for container images, file systems, and Git repos
+brew "trivy"
+# Pager/text based browser
+brew "w3m"
+# Internet file retriever
+brew "wget"
+# Tools for the WireGuard secure network tunnel
+brew "wireguard-tools"
+# Network analyzer and capture tool - without graphical user interface
+brew "wireshark"
+# Language Server for Yaml Files
+brew "yaml-language-server"
+# Copy terminal output to clipboard
+brew "yank"
+# Blazing fast terminal file manager written in Rust, based on async I/O
+brew "yazi"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# A Kubernetes credential (exec) plugin implementing azure authentication
+brew "azure/kubelogin/kubelogin", trusted: true
+# Terraform
+brew "hashicorp/tap/terraform", trusted: true
+# Tools for building Android applications
+cask "android-studio"
+# Utility that prevents the system from going to sleep
+cask "caffeine"
+# Anthropic's official Claude AI desktop app
+cask "claude"
+# Terminal-based AI coding assistant
+cask "claude-code@latest"
+# Terminal UI for AWS resource management
+cask "clawscli/tap/claws", trusted: true
+# Universal database tool and SQL client
+cask "dbeaver-community"
+# Web browser
+cask "firefox"
+cask "font-jetbrains-mono-nerd-font"
+# Terminal emulator that uses platform-native UI and GPU acceleration
+cask "ghostty"
+# Cross-platform Git credential storage for multiple hosting providers
+cask "git-credential-manager"
+# Desktop client for GitHub repositories
+cask "github"
+# UI for Kubernetes
+cask "headlamp"
+# Kubernetes IDE
+cask "lens"
+# LocalStack CLI for running a local AWS cloud stack
+cask "localstack/tap/lstk", trusted: true
+# Create mock APIs in seconds
+cask "mockoon"
+# IDE dedicated to high-quality Kubernetes YAML configurations
+cask "monokle"
+# Browse, manage, inspect containers and images
+cask "podman-desktop"
+# JDK from the Eclipse Foundation (Adoptium)
+cask "temurin"
+# Open-source code editor
+cask "visual-studio-code"
+# Rust-based terminal
+cask "warp"
+# Network protocol analyzer
+cask "wireshark-app"
+# Multiplayer code editor
+cask "zed"
+vscode "amazonwebservices.aws-toolkit-vscode"
+vscode "github.codespaces"
+vscode "github.remotehub"
+vscode "github.vscode-github-actions"
+vscode "github.vscode-pull-request-github"
+vscode "ms-kubernetes-tools.vscode-kubernetes-tools"
+vscode "ms-vscode.azure-repos"
+vscode "ms-vscode.remote-repositories"
+vscode "redhat.vscode-yaml"
+vscode "vscodevim.vim"
+go "sigs.k8s.io/cloud-provider-kind"
+krew "cnpg"
+krew "deprecations"
+krew "kyverno"
+krew "pv-migrate"
+krew "score"
+krew "sniff"
+krew "tail"
+krew "tree"
+# JavaScript package manager
+brew "yarn"
+# Git extension for versioning large files
+brew "git-lfs"
+
+# Private packages, if any
+private_brewfile = File.expand_path("~/.Brewfile.local")
+instance_eval(File.read(private_brewfile), private_brewfile) if File.exist?(private_brewfile)

@@ -1,0 +1,34 @@
+#!/bin/bash
+# Create your own private repo from templates/private. Nothing is uploaded.
+#   scripts/create-private "Your Name" 12345+handle@users.noreply.github.com
+# Private commits use your name. Public commits use only your GitHub handle.
+set -eu
+public="$(cd "$(dirname "$0")/.." && pwd)"
+private="$HOME/.dotfiles-private"
+[ $# -eq 2 ] || { echo 'Usage: scripts/create-private "Your Name" 12345+handle@users.noreply.github.com' >&2; exit 2; }
+case "$2" in
+  *@users.noreply.github.com) ;;
+  *) echo "Use your GitHub noreply address, shown at https://github.com/settings/emails" >&2; exit 2 ;;
+esac
+handle="${2%@*}"; handle="${handle#*+}"
+[ ! -e "$private" ] || { echo "$private already exists. Nothing changed." >&2; exit 1; }
+
+cp -R "$public/templates/private" "$private"
+git config -f "$private/git/dot-gitconfig.local" user.name "$1"
+git config -f "$private/git/dot-gitconfig.local" user.email "$2"
+git config -f "$private/git/dot-gitconfig.local" 'includeIf.gitdir:~/.dotfiles/.path' '~/.gitconfig.public'
+git config -f "$private/git/dot-gitconfig.public" user.name "$handle"
+git config -f "$private/git/dot-gitconfig.public" user.email "$2"
+git -C "$private" init -q -b main
+git -C "$private" config core.hooksPath "$public/.githooks"
+git -C "$private" add -A
+git -C "$private" -c user.name="$1" -c user.email="$2" commit -q -m "Start private dotfiles"
+cat <<MSG
+Created $private
+
+Next:
+  1. Add the words that must never be public to $private/blocked-words
+  2. Run $public/scripts/link --backup
+  3. Upload it as a PRIVATE repo:
+     gh repo create dotfiles-private --private --source "$private" --push
+MSG

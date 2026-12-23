@@ -1,0 +1,48 @@
+#!/bin/bash
+# Link every package from the public repo, and the private one if it exists.
+#   scripts/link            stop if a real file is in the way
+#   scripts/link --backup   move those files to ~/dotfiles-backup first
+set -eu
+public="$HOME/.dotfiles"
+private="$HOME/.dotfiles-private"
+backup=""
+case "${1:-}" in
+  "") ;;
+  --backup) backup="$HOME/dotfiles-backup/$(date +%Y%m%d-%H%M%S)" ;;
+  *) echo "Usage: scripts/link [--backup]" >&2; exit 2 ;;
+esac
+[ -d "$public" ] || { echo "Clone the public repo to $public first" >&2; exit 1; }
+unset STOW_DIR
+cd "$HOME"
+
+# Folders that later hold app files must be real folders, not links
+mkdir -p "$HOME/Library/LaunchAgents"
+
+for repo in "$public" "$private"; do
+  [ -d "$repo" ] || continue
+  packages=()
+  for dir in "$repo"/*/; do
+    name="$(basename "$dir")"
+    case "$name" in scripts | templates) ;; *) packages+=("$name") ;; esac
+  done
+  [ "${#packages[@]}" -gt 0 ] || continue
+
+  if [ -n "$backup" ]; then
+    for name in "${packages[@]}"; do
+      while IFS= read -r -d '' file; do
+        target="$(printf '%s' "${file#"$repo/$name/"}" | sed -E 's#(^|/)dot-#\1.#g')"
+        real="$(cd "$(dirname "$HOME/$target")" 2>/dev/null && pwd -P)" || continue
+        case "$real/" in "$(cd "$repo" && pwd -P)"/*) continue ;; esac
+        if [ -f "$HOME/$target" ] && [ ! -L "$HOME/$target" ]; then
+          mkdir -p "$backup/$(dirname "$target")"
+          mv "$HOME/$target" "$backup/$target"
+          echo "Moved ~/$target to $backup/"
+        fi
+      done < <(find "$repo/$name" -type f -print0)
+    done
+  fi
+
+  stow -d "$repo" -t "$HOME" --dotfiles --no-folding "${packages[@]}"
+  if [ -e "$repo/.git" ]; then git -C "$repo" config core.hooksPath "$public/.githooks"; fi
+  echo "Linked $(basename "$repo"): ${packages[*]}"
+done

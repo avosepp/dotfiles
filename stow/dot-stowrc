@@ -1,0 +1,4 @@
+--dir $HOME/.dotfiles
+-t $HOME
+--dotfiles
+--no-folding

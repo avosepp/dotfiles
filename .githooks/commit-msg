@@ -1,0 +1,5 @@
+#!/bin/bash
+# Public repo only: keep work and personal details out of commit messages.
+hooks="$(cd "$(dirname "$0")" && pwd)"
+[ -e .private-tier ] && exit 0
+exec "$hooks/../scripts/check-public" --message "$1" >&2

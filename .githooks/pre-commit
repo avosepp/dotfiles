@@ -1,0 +1,84 @@
+#!/bin/bash
+# Scan staged changes for secrets and check the syntax of staged files.
+# Used by the public and private repos. Enable with: scripts/link
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+failed=0
+fail() { echo "pre-commit: $*" >&2; failed=1; }
+
+hooks="$(cd "$(dirname "$0")" && pwd)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+tmp="$(mktemp -d)" || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# --- Secrets: a missing scanner blocks the commit ---
+if ! command -v gitleaks >/dev/null; then
+  fail "gitleaks is not installed. Run: brew install gitleaks"
+elif ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose . >&2; then
+  fail "possible secret in the staged changes (see above)"
+fi
+
+# --- Public repo only: keep work and personal details out ---
+if [ ! -e .private-tier ] && ! "$hooks/../scripts/check-public" --staged >&2; then
+  fail "private details in the staged changes (see above)"
+fi
+
+# --- Syntax: check the staged version of each file, not the working copy ---
+cat > "$tmp/check.lua" <<'LUA'
+local ok, err = loadfile(_G.arg[1])
+if not ok then io.stderr:write(err .. "\n") os.exit(1) end
+LUA
+
+# check <tool> <file> <command...>: skip with a note if the tool is missing
+check() {
+  local tool="$1" file="$2" out; shift 2
+  if ! command -v "$tool" >/dev/null; then
+    echo "pre-commit: skipped $file ($tool is not installed)" >&2
+    return
+  fi
+  if ! out="$("$@" 2>&1)"; then
+    fail "$file failed the $tool check"
+    printf '%s\n' "$out" | sed 's/^/    /' >&2
+  fi
+}
+
+while IFS= read -r -d '' file; do
+  case "$file" in
+    aws/dot-aws/config | *.pub) ;;
+    aws/dot-aws/* | */credentials | *.pem | *.p12 | *.key | */id_rsa* | */id_ed25519* | */id_ecdsa* | .env | */.env)
+      fail "$file looks like a credential file" ;;
+  esac
+
+  # Symlinks and submodules have nothing to check
+  case "$(git ls-files -s -- ":(literal)$file")" in 100*) ;; *) continue ;; esac
+  staged="$tmp/files/$file"
+  mkdir -p "$(dirname "$staged")"
+  git show ":$file" > "$staged" || { fail "cannot read staged $file"; continue; }
+
+  if grep -qE '^(<<<<<<<|>>>>>>>) ' "$staged"; then
+    fail "$file contains merge conflict markers"
+  fi
+
+  case "$file" in
+    */dot-zshrc | */dot-zshrc.local | */completions/_* | *.zsh) check zsh "$file" zsh -n "$staged" ;;
+    scripts/check-public) check python3 "$file" python3 -I -c 'import sys; compile(open(sys.argv[1], "rb").read(), sys.argv[1], "exec")' "$staged" ;;
+    *.sh | .githooks/* | scripts/*) check shellcheck "$file" shellcheck -S error "$staged" ;;
+    *.lua) check nvim "$file" nvim --headless -u NONE -i NONE -l "$tmp/check.lua" "$staged" ;;
+    *.py) check python3 "$file" python3 -I -c 'import sys; compile(open(sys.argv[1], "rb").read(), sys.argv[1], "exec")' "$staged" ;;
+    *.toml) check python3 "$file" python3 -I -c 'import sys
+try: import tomllib
+except ImportError: sys.exit(0)  # Python older than 3.11
+tomllib.load(open(sys.argv[1], "rb"))' "$staged" ;;
+    *.json) check jq "$file" jq empty "$staged" ;;
+    *.yml | *.yaml) check yq "$file" yq '.' "$staged" ;;
+    *.plist) check plutil "$file" plutil -lint "$staged" ;;
+    */dot-Brewfile | */dot-Brewfile.local) check ruby "$file" ruby -c "$staged" ;;
+    */dot-gitconfig | */dot-gitconfig.local) check git "$file" git config -f "$staged" --list ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMRT -z)
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-commit: commit blocked" >&2
+  exit 1
+fi

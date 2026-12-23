@@ -1,0 +1,3 @@
+# ~/.aws holds SSO tokens and cached credentials. Only the config file belongs here.
+/aws/dot-aws/*
+!/aws/dot-aws/config

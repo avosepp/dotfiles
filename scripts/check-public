@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Keep secrets, work details and personal details out of the public repo.
+
+  check-public --staged         staged changes (pre-commit hook)
+  check-public --message FILE   a commit message (commit-msg hook)
+  check-public --range A..B     commits, including messages and authors (pre-push hook)
+  check-public --all            the whole history of the current branch
+
+Three sets of rules apply:
+  1. Built-in patterns: account IDs, emails, phone numbers, IP addresses and so on.
+  2. Your own values, read from this Mac's git and AWS config, username and computer name.
+  3. ~/.dotfiles-private/blocked-words, one regular expression per line.
+
+Sets 2 and 3 never appear in this repo, because listing them would reveal them.
+The check fails if blocked-words is missing. Matches are reported by location only.
+
+Add 'check-public:allow' to a line to skip set 1 for it. Sets 2 and 3 have no
+exceptions. Images and other binary files are blocked, because they cannot be
+scanned. After looking at one yourself, add its path to .allowed-binaries.
+"""
+import os
+import re
+import subprocess
+import sys
+
+RULES = [
+    ("AWS account ID", r"(?<![0-9A-Za-z])(?!000000000000|111111111111|123456789012)[0-9]{12}(?![0-9A-Za-z])"),
+    ("AWS SSO address", r"https?://(?!example\.)[a-z0-9-]+\.awsapps\.com"),
+    ("Microsoft tenant ID", r"login\.microsoftonline\.com/[0-9a-f]{8}-"),
+    ("email address", r"(?<![\w.+-])(?!git@)[\w.+-]+@(?!example\.(?:com|org)|users\.noreply\.github\.com)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w])"),
+    ("phone number", r"(?<![\w.-])(?:\+?1[ .-]?)?(?:\([2-9]\d{2}\) ?|[2-9]\d{2}[ .-])[2-9]\d{2}[ .-]\d{4}(?![\w.-])"),
+    ("US Social Security number", r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])"),
+    ("private IP address", r"(?<![\w.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\w.])"),
+    ("MAC address", r"(?<![\w:])(?:[0-9a-f]{2}:){5}[0-9a-f]{2}(?![\w:])"),
+    ("internal host name", r"(?<![\w-])[\w-]+\.(?:internal|corp|intranet)(?![\w-])"),
+    ("path in a home folder", r"/Users/(?!you\b|Shared\b)[A-Za-z]"),
+]
+
+GENERIC = {"default", "admin", "dev", "prod", "test", "stage", "main", "root", "user", "work", "home", "personal", "aws", "sso", "mac", "production", "staging", "development", "sandbox", "runner", "macbook", "macbook pro", "macbook air"}
+
+
+def output(*cmd):
+    try:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
+def own_values(private):
+    """Yield (description, value) for details that identify you or your employer."""
+    yield "your macOS username", os.path.basename(os.path.expanduser("~"))
+    for key in ("ComputerName", "LocalHostName"):
+        yield "your computer name", output("scutil", "--get", key).strip()
+
+    files = [os.path.expanduser("~/.gitconfig.local"), os.path.join(private, "git/dot-gitconfig.local")]
+    for path in files:
+        for line in output("git", "config", "-f", path, "--list").splitlines():
+            key, _, value = line.partition("=")
+            if key == "user.name" and " " in value:
+                yield "your name", value
+            elif key == "user.email" and not value.endswith("@users.noreply.github.com"):
+                yield "your email", value
+            elif key.startswith("credential.") and key.endswith(".username"):
+                yield "your work login", value
+                yield "your work login", value.split("@")[0]
+                yield "your work domain", value.partition("@")[2]
+            if key.startswith("credential.azrepos:org/"):
+                yield "your Azure DevOps organization", key[len("credential.azrepos:org/"):].rsplit(".", 1)[0]
+
+    for path in (os.path.expanduser("~/.aws/config"), os.path.join(private, "aws/dot-aws/config")):
+        if not os.path.exists(path):
+            continue
+        with open(path, errors="replace") as f:
+            for line in f:
+                section = re.match(r"\s*\[(?:profile|sso-session)\s+(.+?)\]", line)
+                if section:
+                    yield "your AWS profile name", section.group(1)
+                    continue
+                key, _, value = (x.strip() for x in line.partition("="))
+                if key in ("sso_account_id", "sso_start_url", "role_arn"):
+                    yield f"your AWS {key}", value
+
+
+def load_rules():
+    private = os.environ.get("DOTFILES_PRIVATE", os.path.expanduser("~/.dotfiles-private"))
+    path = os.path.join(private, "blocked-words")
+    if not os.path.exists(path):
+        print(f"  {path} is missing, so private details cannot be checked.")
+        print("  Run scripts/create-private, or restore your private repo.")
+        sys.exit(1)
+
+    soft = [(name, re.compile(p, re.I)) for name, p in RULES]
+    hard, seen = [], set()
+    for name, value in own_values(private):
+        # Skip generic values, which would match ordinary text
+        if len(value) >= 3 and value.lower() not in GENERIC | seen:
+            seen.add(value.lower())
+            hard.append((name, re.compile(r"(?<![A-Za-z0-9])" + re.escape(value) + r"(?![A-Za-z0-9])", re.I)))
+    with open(path) as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if line and not line.startswith("#"):
+                hard.append((f"blocked word (line {n} of blocked-words)", re.compile(line, re.I)))
+    return soft, hard
+
+
+def git(*args):
+    out = subprocess.run(["git", "-c", "core.quotePath=false", *args], stdout=subprocess.PIPE, check=True).stdout
+    return out.decode("utf-8", "replace")
+
+
+def scan(text, rules, where):
+    soft, hard = rules
+    active = hard if "check-public:allow" in text else soft + hard
+    return [f"{where}: {name}" for name, rx in active if rx.search(text)]
+
+
+def allowed_binaries():
+    try:
+        with open(".allowed-binaries") as f:
+            return {x.strip() for x in f if x.strip() and not x.startswith("#")}
+    except OSError:
+        return set()
+
+
+def scan_diff(diff, rules, prefix=""):
+    found, path, line, in_hunk = [], "?", 0, False
+    for raw in diff.split("\n"):
+        if raw.startswith("diff --git "):
+            in_hunk = False
+            path = raw.rsplit(" b/", 1)[-1]
+            found += scan(path, rules, f"{prefix}{path} (file name)")
+        elif not in_hunk and raw.startswith("Binary files ") and not raw.endswith(" and /dev/null differ"):
+            if path not in allowed_binaries():
+                found.append(f"{prefix}{path}: binary file, which cannot be scanned")
+        elif raw.startswith("@@"):
+            in_hunk = True
+            line = int(re.search(r"\+(\d+)", raw).group(1))
+        elif in_hunk and raw.startswith("+"):
+            found += scan(raw[1:], rules, f"{prefix}{path}:{line}")
+            line += 1
+    return found
+
+
+DIFF = ["-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames"]
+
+
+def scan_commits(revs, rules):
+    found = []
+    for sha in git("rev-list", revs).split():
+        short = sha[:7]
+        meta = git("show", "-s", "--format=%an%n%ae%n%cn%n%ce%n%B", sha)
+        for text in meta.splitlines():
+            found += scan(text, rules, f"{short} commit details")
+        found += scan_diff(git("show", "-m", "--root", "--format=", *DIFF, sha), rules, f"{short} ")
+    return found
+
+
+def main():
+    args = sys.argv[1:]
+    rules = load_rules()
+    if args == ["--staged"]:
+        found = scan_diff(git("diff", "--cached", *DIFF), rules)
+    elif len(args) == 2 and args[0] == "--message":
+        with open(args[1], errors="replace") as f:
+            text = f.read().split("# ------------------------ >8 ------------------------")[0]
+        found = [x for t in text.splitlines() if not t.startswith("#") for x in scan(t, rules, "commit message")]
+    elif len(args) == 2 and args[0] == "--range":
+        found = scan_commits(args[1], rules)
+    elif args == ["--all"]:
+        found = scan_commits("HEAD", rules)
+    else:
+        sys.exit(__doc__)
+    for item in dict.fromkeys(found):
+        print("  " + item)
+    if found:
+        print("Move these to your private repo. See scripts/check-public for how exceptions work.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

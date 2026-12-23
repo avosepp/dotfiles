@@ -1,0 +1,3 @@
+# Words that must never appear in your public repo, such as your employer,
+# clients, projects and full name. One regular expression per line, not case
+# sensitive. \b marks the edge of a word, so \bacme matches Acme but not pacmen.

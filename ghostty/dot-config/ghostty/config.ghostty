@@ -1,0 +1,4 @@
+keybind = "global:ctrl+grave_accent=toggle_quick_terminal"
+quick-terminal-size = "90%"
+quick-terminal-autohide = false
+quick-terminal-position = left

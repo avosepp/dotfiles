@@ -1,0 +1,95 @@
+#!/bin/bash
+# Commit edits to tracked files in both repos, then sync main with GitHub.
+# Run daily by launchd. New files are reported, never added.
+set -u
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never GIT_EDITOR=true
+
+public="${DOTFILES_DIR:-$HOME/.dotfiles}"
+private="${DOTFILES_PRIVATE:-$HOME/.dotfiles-private}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-sync"
+retry_wait="${DOTFILES_RETRY_WAIT:-30}"
+
+name=""
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') ${name:+[$name] }$*"; }
+notify() {
+  log "NOTIFY: $*"
+  if [ -n "${DOTFILES_NO_NOTIFY:-}" ]; then return; fi
+  osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Dotfiles sync"' -e 'end run' -- "${name:+$name: }$*" >/dev/null || true
+}
+stop() { notify "$*"; exit 1; }
+
+mkdir -p "$state" || exit 1
+
+# One run at a time. The lock is released automatically when this process exits.
+exec 9>"$state/lock"
+lockf -s -t 0 9 || { log "Another sync is running"; exit 0; }
+
+# Runs in a subshell, so a problem in one repo does not stop the other
+sync_repo() (
+  repo="$1"
+  name="$(basename "$repo")"
+  cd "$repo" || stop "Cannot open $repo"
+
+  # --- Only run when the repo is in a normal state ---
+  gitdir="$(git rev-parse --absolute-git-dir)" || stop "$repo is not a git repository"
+  branch="$(git branch --show-current)"
+  [ "$branch" = main ] || stop "Skipped: on '${branch:-no branch}', not main"
+  for f in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+    [ ! -e "$gitdir/$f" ] || stop "Skipped: a merge or rebase is in progress"
+  done
+  git diff --cached --quiet || stop "Skipped: you have staged changes waiting to be committed"
+
+  # --- Commit edits to tracked files. The hook scans for secrets and lints ---
+  [ -x "$public/.githooks/pre-commit" ] || stop "Skipped: the pre-commit hook is missing"
+  git add -u || stop "Could not stage changes"
+  if ! git diff --cached --quiet; then
+    if ! git -c core.hooksPath="$public/.githooks" commit -q -m "Auto-sync $(date +%Y-%m-%d)"; then
+      git reset -q
+      stop "Commit blocked by checks. Run git commit -a in $repo to see why"
+    fi
+    log "Committed $(git rev-parse --short HEAD)"
+  fi
+
+  # --- Report new files once, rather than every day ---
+  new="$(git ls-files --others --exclude-standard)"
+  if [ "$new" != "$(cat "$state/new-files-$name" 2>/dev/null)" ]; then
+    printf '%s' "$new" > "$state/new-files-$name"
+    if [ -n "$new" ]; then notify "New files not synced: $(printf '%s' "$new" | tr '\n' ' ')"; fi
+  fi
+
+  if ! git remote get-url origin >/dev/null 2>&1; then
+    log "No GitHub remote yet, so nothing to push"
+    exit 0
+  fi
+
+  # --- Sync. Retry the fetch, since Wi-Fi may be down just after waking ---
+  for try in 1 2 3 4 5; do
+    if git fetch -q origin main; then break; fi
+    [ "$try" -lt 5 ] || stop "Could not reach GitHub"
+    sleep "$retry_wait"
+  done
+
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    if ! git rebase -q origin/main; then
+      git rebase --abort 2>/dev/null
+      stop "Changes on GitHub conflict with this Mac. Run git pull --rebase in $repo"
+    fi
+  fi
+
+  if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+    log "Up to date"
+    exit 0
+  fi
+
+  # The pre-push hook scans every outgoing commit
+  [ -x "$public/.githooks/pre-push" ] || stop "Push skipped: the pre-push hook is missing"
+  git -c core.hooksPath="$public/.githooks" push -q origin main \
+    || stop "Push failed or was blocked. See ~/Library/Logs/dotfiles-sync.log"
+  log "Pushed $(git rev-parse --short HEAD)"
+)
+
+result=0
+sync_repo "$public" || result=1
+if [ -d "$private" ]; then sync_repo "$private" || result=1; fi
+exit "$result"
