@@ -1,0 +1,31 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install tools
+        run: brew install gitleaks neovim shellcheck yq
+      - name: Look for secrets in the history
+        run: gitleaks git --redact --no-banner .
+      - name: Look for private details in the history
+        run: scripts/check-public --all --patterns-only
+      - name: Check every file
+        run: |
+          git checkout --quiet --orphan all-files
+          git rm -r --quiet --cached .
+          git add --all
+          .githooks/pre-commit

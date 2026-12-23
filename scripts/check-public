@@ -6,6 +6,9 @@
   check-public --range A..B     commits, including messages and authors (pre-push hook)
   check-public --all            the whole history of the current branch
 
+Add --patterns-only to use the built-in patterns alone. GitHub needs this, because
+it cannot see your private values.
+
 Three sets of rules apply:
   1. Built-in patterns: account IDs, emails, phone numbers, IP addresses and so on.
   2. Your own values, read from this Mac's git and AWS config, username and computer name.
@@ -27,7 +30,7 @@ RULES = [
     ("AWS account ID", r"(?<![0-9A-Za-z])(?!000000000000|111111111111|123456789012)[0-9]{12}(?![0-9A-Za-z])"),
     ("AWS SSO address", r"https?://(?!example\.)[a-z0-9-]+\.awsapps\.com"),
     ("Microsoft tenant ID", r"login\.microsoftonline\.com/[0-9a-f]{8}-"),
-    ("email address", r"(?<![\w.+-])(?!git@)[\w.+-]+@(?!example\.(?:com|org)|users\.noreply\.github\.com)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w])"),
+    ("email address", r"(?<![\w.+-])(?!git@|noreply@github\.com)[\w.+-]+@(?!example\.(?:com|org)|users\.noreply\.github\.com)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w])"),
     ("phone number", r"(?<![\w.-])(?:\+?1[ .-]?)?(?:\([2-9]\d{2}\) ?|[2-9]\d{2}[ .-])[2-9]\d{2}[ .-]\d{4}(?![\w.-])"),
     ("US Social Security number", r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])"),
     ("private IP address", r"(?<![\w.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\w.])"),
@@ -81,7 +84,10 @@ def own_values(private):
                     yield f"your AWS {key}", value
 
 
-def load_rules():
+def load_rules(patterns_only=False):
+    if patterns_only:
+        return [(name, re.compile(p, re.I)) for name, p in RULES], []
+
     private = os.environ.get("DOTFILES_PRIVATE", os.path.expanduser("~/.dotfiles-private"))
     path = os.path.join(private, "blocked-words")
     if not os.path.exists(path):
@@ -157,8 +163,8 @@ def scan_commits(revs, rules):
 
 
 def main():
-    args = sys.argv[1:]
-    rules = load_rules()
+    args = [a for a in sys.argv[1:] if a != "--patterns-only"]
+    rules = load_rules("--patterns-only" in sys.argv[1:])
     if args == ["--staged"]:
         found = scan_diff(git("diff", "--cached", *DIFF), rules)
     elif len(args) == 2 and args[0] == "--message":

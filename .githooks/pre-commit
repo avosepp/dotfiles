@@ -20,7 +20,10 @@ elif ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn 
 fi
 
 # --- Public repo only: keep work and personal details out ---
-if [ ! -e .private-tier ] && ! "$hooks/../scripts/check-public" --staged >&2; then
+# GitHub cannot see your private values, so there it checks the built-in patterns only
+scope=()
+if [ "${GITHUB_ACTIONS:-}" = true ]; then scope=(--patterns-only); fi
+if [ ! -e .private-tier ] && ! "$hooks/../scripts/check-public" --staged ${scope[@]+"${scope[@]}"} >&2; then
   fail "private details in the staged changes (see above)"
 fi
 

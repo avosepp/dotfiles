@@ -123,7 +123,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dotfiles.sync.plist
 
 | Package | Links to | What it sets up |
 | --- | --- | --- |
-| [`config`](config/dot-config) | `~/.config/` | Neovim, Yazi, ranger, GitHub CLI, thefuck |
+| [`config`](config/dot-config) | `~/.config/` | Neovim, Yazi, ranger, lazygit, GitHub CLI, thefuck |
 | [`ghostty`](ghostty/dot-config/ghostty) | `~/.config/ghostty/` | Terminal, including the quick terminal shortcut |
 | [`git`](git) | `~/.gitconfig`, `~/.gitignore` | delta diffs, fast-forward merges, global ignores |
 | [`homebrew`](homebrew/dot-Brewfile) | `~/.Brewfile` | Formulae, casks, App Store apps, VS Code extensions |
@@ -256,6 +256,7 @@ stow -D newapp              # remove its links and keep the files here
 | **Sync to GitHub** | Daily at noon | [`scripts/dotfiles-sync`](scripts/dotfiles-sync) commits edits in both repos, brings in remote changes, and pushes |
 | **Commit checks** | Every commit | [`pre-commit`](.githooks/pre-commit) and [`commit-msg`](.githooks/commit-msg) look for secrets, private details and syntax errors |
 | **Push checks** | Every push | [`pre-push`](.githooks/pre-push) scans all outgoing commits again |
+| **GitHub check** | Every push and pull request | [`checks.yml`](.github/workflows/checks.yml) repeats the secret, pattern and syntax checks. It cannot see your private list |
 | **Neovim plugins** | Once a day, when Neovim opens | [`lazy.lua`](config/dot-config/nvim/lua/config/lazy.lua) updates them in the background |
 | **Yazi plugins** | After Homebrew changes Yazi | The `brew` function in [`.zshrc`](zsh/dot-zshrc) upgrades them |
 

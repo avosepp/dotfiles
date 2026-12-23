@@ -122,7 +122,7 @@ brew "moreutils"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Create, run, and share large language models (LLMs)
-brew "ollama", restart_service: :changed
+brew "ollama"
 # Python dependency management tool
 brew "pipenv"
 # Tool for managing OCI containers and pods

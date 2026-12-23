@@ -173,7 +173,7 @@ fgc() {
     --bind 'enter:execute(git show {1} | less -R)'
 }
 
-autoload -Uz compinit && compinit
+# Oh My Zsh has already set up completion, so there is no need to run compinit again
 source $HOME/.zsh/completions/_awsctx
 # autoload -Uz bashcompinit && bashcompinit
 # source $HOME/.zsh/completions/_awsctx_completion
@@ -192,7 +192,6 @@ export FZF_DEFAULT_OPTS='
 '
 
 export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git"
-export EDITOR="nvim"
 export STOW_DIR="$HOME/.dotfiles"
 
 # FZF Replacements for Ctrl-[R|T] and Alt-C
@@ -210,7 +209,12 @@ export FZF_ALT_C_OPTS="
 
 
 # The Fuck
-eval $(thefuck --alias)
+# Loaded on first use, because it slows down every new shell
+function fuck() {
+	unfunction fuck
+	eval "$(thefuck --alias)"
+	fuck "$@"
+}
 
 # Brew Eval
 eval "$(/opt/homebrew/bin/brew shellenv)"
