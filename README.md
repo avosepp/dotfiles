@@ -177,7 +177,7 @@ Not packages: [`.githooks`](.githooks), [`scripts`](scripts), [`templates`](temp
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>w</kbd> | Open Yazi in the working directory |
 | Neovim | <kbd>Ctrl</kbd> <kbd>↑</kbd> | Resume the last Yazi session |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>c</kbd> | Show or hide Claude Code |
-| Neovim | <kbd>Ctrl</kbd> <kbd>,</kbd> | Switch between Claude and the editor |
+| Neovim | <kbd>Ctrl</kbd> <kbd>w</kbd> then <kbd>h</kbd> or <kbd>l</kbd> | Move between Claude and the editor. <kbd>Ctrl</kbd> <kbd>,</kbd> also works |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>s</kbd> | Send the file or selection to Claude |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>r</kbd> | Resume a Claude conversation |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>y</kbd>, <kbd>Space</kbd> <kbd>c</kbd> <kbd>n</kbd> | Accept or reject a change from Claude |
