@@ -1,8 +1,8 @@
 <div align="center">
 
-# ~/.dotfiles
+# dotfiles
 
-**A fresh Mac to a familiar one. Shared config in public, personal config in private.**
+My macOS config files, managed with GNU Stow.
 
 ![macOS](https://img.shields.io/badge/macOS-Apple_Silicon-000000?style=flat-square&logo=apple&logoColor=white)
 ![GNU Stow](https://img.shields.io/badge/managed_with-GNU_Stow-4B275F?style=flat-square&logo=gnu&logoColor=white)
@@ -10,7 +10,7 @@
 ![Neovim](https://img.shields.io/badge/editor-Neovim-57A143?style=flat-square&logo=neovim&logoColor=white)
 ![Zsh](https://img.shields.io/badge/shell-zsh-F15A24?style=flat-square&logo=zsh&logoColor=white)
 
-[Make it yours](#make-it-yours) ·
+[Using this repo](#using-this-repo) ·
 [New Mac](#new-mac) ·
 [What's inside](#whats-inside) ·
 [Shortcuts](#shortcuts) ·
@@ -26,7 +26,7 @@
 
 ## How it works
 
-There are two repositories. This public one holds config anyone can use. A private one holds your identity, work settings and personal apps, and layers on top. The public half works by itself.
+The config is split across two repositories. This one has the general settings. A second, private one has names, emails, work settings and personal apps. The files here load their private counterparts if they exist, and work without them.
 
 ```mermaid
 flowchart LR
@@ -48,11 +48,11 @@ flowchart LR
 
 Each top-level folder is a [Stow](https://www.gnu.org/software/stow/) **package** that mirrors the home folder. Stow links the files into place, so editing `~/.zshrc` edits this repository. `dot-` at the start of a name becomes `.` in the home folder.
 
-## Make it yours
+## Using this repo
 
-1. Click **Use this template** on GitHub to create your own copy. A copy matters because the daily sync pushes to it.
-2. Follow [New Mac](#new-mac) below. It also works on a Mac you already use: files that are in the way are moved to `~/dotfiles-backup`, not deleted.
-3. Trim the [Brewfile](homebrew/dot-Brewfile) before you install from it. It lists my tools, not yours.
+1. Click **Use this template** on GitHub to create your own copy. The daily sync pushes to whichever repo you cloned, so it needs to be one you own.
+2. Follow [New Mac](#new-mac). The same steps work on a Mac that is already set up. Existing config files are moved to `~/dotfiles-backup`.
+3. Edit the [Brewfile](homebrew/dot-Brewfile) before you install from it. It installs everything I use.
 
 ## New Mac
 
@@ -129,7 +129,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dotfiles.sync.plist
 | Package | Links to | What it sets up |
 | --- | --- | --- |
 | [`config`](config/dot-config) | `~/.config/` | Neovim, Yazi, ranger, GitHub CLI, thefuck |
-| [`ghostty`](ghostty/dot-config/ghostty) | `~/.config/ghostty/` | Terminal with a drop-in quick terminal |
+| [`ghostty`](ghostty/dot-config/ghostty) | `~/.config/ghostty/` | Terminal, including the quick terminal shortcut |
 | [`git`](git) | `~/.gitconfig`, `~/.gitignore` | delta diffs, fast-forward merges, global ignores |
 | [`homebrew`](homebrew/dot-Brewfile) | `~/.Brewfile` | Formulae, casks, App Store apps, VS Code extensions |
 | [`launchd`](launchd/Library/LaunchAgents) | `~/Library/LaunchAgents/` | Schedule for the daily sync |
@@ -257,15 +257,15 @@ launchctl bootout gui/$(id -u)/com.dotfiles.sync     # turn it off
 
 ## Privacy
 
-Nothing here should identify who I am, where I work, or what is in my private config. Three layers enforce that:
+The git hooks try to keep secrets, personal details and work details out of this repo. They check for:
 
-| Layer | Looks for |
+| Check | Looks for |
 | --- | --- |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | Passwords, tokens and keys |
 | Built-in patterns | AWS account IDs, SSO addresses, tenant IDs, emails, phone and Social Security numbers, private IPs, MAC addresses, internal host names |
 | Your own details | Your name, email, username, computer name, work logins and AWS profiles, read from your private config, plus your `blocked-words` |
 
-- They check file contents, file names, commit messages and commit authors.
+- The checks cover file contents, file names, commit messages and commit authors.
 - Images and other binary files are blocked until you review them and list them in `.allowed-binaries`.
 - If the private list is missing, public commits are blocked.
 - A push of the private repo is refused unless GitHub confirms that repo is private.
@@ -328,15 +328,9 @@ Its plugins are probably older than Yazi itself. Run `yazi-plugins-upgrade`.
 
 ## License
 
-[MIT](LICENSE), so use whatever is helpful. Some files come from other projects and keep their own licenses:
+[MIT](LICENSE), except for these files from other projects:
 
 | Files | License |
 | --- | --- |
 | [`config/dot-config/ranger`](config/dot-config/ranger), based on [ranger](https://github.com/ranger/ranger) | [GPL-3.0](.licenses/GPL-3.0.txt) |
 | [`config/dot-config/yazi/plugins`](config/dot-config/yazi/plugins) | MIT, in each plugin's folder |
-
----
-
-<div align="center">
-<sub>Built with <a href="https://www.gnu.org/software/stow/manual/stow.html">GNU Stow</a> · <a href="https://docs.brew.sh/Brew-Bundle-and-Brewfile">Homebrew Bundle</a> · <a href="https://github.com/gitleaks/gitleaks">gitleaks</a></sub>
-</div>
