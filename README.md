@@ -74,13 +74,7 @@ gh auth login
 gh repo clone <you>/dotfiles ~/.dotfiles
 ```
 
-**3. Install Oh My Zsh**, which `.zshrc` loads at startup
-
-```bash
-RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-```
-
-**4. Add your private repo**
+**3. Add your private repo**
 
 If you already have one:
 
@@ -100,25 +94,25 @@ Then list your employer, projects and full name in `~/.dotfiles-private/blocked-
 gh repo create dotfiles-private --private --source ~/.dotfiles-private --push
 ```
 
-**5. Link everything.** This also turns on the commit and push checks.
+**4. Link everything.** This also downloads [Oh My Zsh](https://ohmyz.sh) if it is missing, and turns on the commit and push checks.
 
 ```bash
 ~/.dotfiles/scripts/link --backup
 ```
 
-**6. Install the apps.** Sign in to the App Store first if your Brewfile includes its apps.
+**5. Install the apps.** Sign in to the App Store first if your Brewfile includes its apps.
 
 ```bash
 brew bundle --file ~/.Brewfile
 ```
 
-**7. Turn on the daily sync**
+**6. Turn on the daily sync**
 
 ```bash
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dotfiles.sync.plist
 ```
 
-**8. Open a new terminal**, then finish up:
+**7. Open a new terminal**, then finish up:
 
 - [ ] Run `git push` once in `~/.dotfiles`, so Git Credential Manager can sign you in
 - [ ] Open `nvim` and let it install its plugins

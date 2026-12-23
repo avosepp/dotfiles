@@ -1,5 +1,6 @@
 #!/bin/bash
 # Link every package from the public repo, and the private one if it exists.
+# Also downloads Oh My Zsh if it is missing, because .zshrc loads it.
 #   scripts/link            stop if a real file is in the way
 #   scripts/link --backup   move those files to ~/dotfiles-backup first
 set -eu
@@ -14,6 +15,13 @@ esac
 [ -d "$public" ] || { echo "Clone the public repo to $public first" >&2; exit 1; }
 unset STOW_DIR
 cd "$HOME"
+
+# Oh My Zsh updates itself, so it is downloaded rather than kept in this repo
+if [ ! -e "$HOME/.oh-my-zsh" ]; then
+  echo "Downloading Oh My Zsh"
+  git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh" \
+    || echo "Could not download Oh My Zsh. Run scripts/link again when you are online." >&2
+fi
 
 # Folders that later hold app files must be real folders, not links
 mkdir -p "$HOME/Library/LaunchAgents"
