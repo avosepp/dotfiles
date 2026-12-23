@@ -45,6 +45,17 @@ return {
         },
       })
 
+      -- Files in a Helm chart's templates folder are Helm, not plain YAML
+      local function helm(path)
+        return vim.fs.root(path, "Chart.yaml") and "helm" or nil
+      end
+      vim.filetype.add({
+        pattern = {
+          [".*/templates/.*%.ya?ml"] = { helm, { priority = 10 } },
+          [".*/templates/.*%.tpl"] = { helm, { priority = 10 } },
+        },
+      })
+
       -- Teach the Lua server about Neovim's own functions
       vim.lsp.config("lua_ls", {
         settings = {
