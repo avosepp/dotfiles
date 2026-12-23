@@ -1,12 +1,13 @@
 return {
   "ibhagwan/fzf-lua",
-  -- optional for icon support
   dependencies = { "nvim-tree/nvim-web-devicons" },
-  -- or if using mini.icons/mini.nvim
-  -- dependencies = { "nvim-mini/mini.icons" },
-  ---@module "fzf-lua"
-  ---@type fzf-lua.Config|{}
-  ---@diagnostic disable: missing-fields
-  opts = {}
-  ---@diagnostic enable: missing-fields
+  cmd = "FzfLua",
+  keys = {
+    { "<leader>ff", "<cmd>FzfLua files<cr>", desc = "Find a file" },
+    { "<leader>fg", "<cmd>FzfLua live_grep<cr>", desc = "Search text in the project" },
+    { "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "Switch between open files" },
+    { "<leader>fd", "<cmd>FzfLua diagnostics_workspace<cr>", desc = "List errors and warnings" },
+    { "<leader>?", "<cmd>FzfLua keymaps<cr>", desc = "Search all shortcuts" },
+  },
+  opts = {},
 }

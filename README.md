@@ -116,6 +116,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dotfiles.sync.plist
 
 - [ ] Run `git push` once in `~/.dotfiles`, so Git Credential Manager can sign you in
 - [ ] Open `nvim` and let it install its plugins
+- [ ] For .NET support in Neovim, run `dotnet tool install --global roslyn-language-server --prerelease`
 - [ ] Run `awsctx` to sign in to AWS, if your private repo has an AWS config
 
 ## What's inside
@@ -160,6 +161,18 @@ Not packages: [`.githooks`](.githooks), [`scripts`](scripts), [`templates`](temp
 | Shell | <kbd>Ctrl</kbd> <kbd>R</kbd> | Search history. <kbd>Ctrl</kbd> <kbd>Y</kbd> copies the selected command |
 | Shell | <kbd>Ctrl</kbd> <kbd>T</kbd> | Find a file. <kbd>Ctrl</kbd> <kbd>/</kbd> toggles the preview |
 | Shell | <kbd>Alt</kbd> <kbd>C</kbd> | Find a folder and go to it |
+| Neovim | <kbd>Space</kbd> <kbd>?</kbd> | Search all shortcuts |
+| Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>f</kbd> | Find a file |
+| Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>g</kbd> | Search text in the project |
+| Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>b</kbd> | Switch between open files |
+| Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>d</kbd> | List errors and warnings |
+| Neovim | <kbd>g</kbd> <kbd>d</kbd> | Go to definition |
+| Neovim | <kbd>g</kbd> <kbd>r</kbd> <kbd>r</kbd>, <kbd>g</kbd> <kbd>r</kbd> <kbd>n</kbd>, <kbd>g</kbd> <kbd>r</kbd> <kbd>a</kbd> | Find references, rename, suggested fixes |
+| Neovim | <kbd>K</kbd> | Show documentation |
+| Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>f</kbd> | Format the file |
+| Neovim | <kbd>Space</kbd> <kbd>a</kbd>, <kbd>Space</kbd> <kbd>h</kbd> | Harpoon: add this file, show the list |
+| Neovim | <kbd>Space</kbd> <kbd>1</kbd> to <kbd>4</kbd> | Harpoon: go to that file |
+| Neovim | <kbd>Space</kbd> <kbd>e</kbd> | Open Yazi in a side panel |
 | Neovim | <kbd>Space</kbd> <kbd>-</kbd> | Open Yazi at the current file |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>w</kbd> | Open Yazi in the working directory |
 | Neovim | <kbd>Ctrl</kbd> <kbd>↑</kbd> | Resume the last Yazi session |

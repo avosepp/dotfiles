@@ -165,6 +165,18 @@ brew "wget"
 brew "wireguard-tools"
 # Network analyzer and capture tool - without graphical user interface
 brew "wireshark"
+# Language servers for Neovim
+brew "bash-language-server"
+brew "docker-language-server"
+brew "gopls"
+brew "helm-ls"
+brew "pyright"
+brew "ruff"
+brew "tombi"
+brew "typescript"
+brew "vscode-langservers-extracted"
+# .NET SDK, also needed by the .NET language server
+brew "dotnet"
 # Language Server for Yaml Files
 brew "yaml-language-server"
 # Copy terminal output to clipboard

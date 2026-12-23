@@ -25,6 +25,23 @@ return {
       "<cmd>Yazi toggle<cr>",
       desc = "Resume the last yazi session",
     },
+    {
+      "<leader>e",
+      function()
+        require("yazi").yazi({
+          hooks = {
+            -- Dock the window on the right, so the start of each line stays visible
+            before_opening_window = function(win)
+              win.width = math.max(40, math.floor(vim.o.columns * 0.35))
+              win.height = vim.o.lines - vim.o.cmdheight - 3
+              win.row = 0
+              win.col = vim.o.columns - win.width - 2
+            end,
+          },
+        })
+      end,
+      desc = "Open yazi in a side panel",
+    },
   },
   ---@type YaziConfig | {}
   opts = {
