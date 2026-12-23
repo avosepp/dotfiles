@@ -176,6 +176,11 @@ Not packages: [`.githooks`](.githooks), [`scripts`](scripts), [`templates`](temp
 | Neovim | <kbd>Space</kbd> <kbd>-</kbd> | Open Yazi at the current file |
 | Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>w</kbd> | Open Yazi in the working directory |
 | Neovim | <kbd>Ctrl</kbd> <kbd>↑</kbd> | Resume the last Yazi session |
+| Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>c</kbd> | Show or hide Claude Code |
+| Neovim | <kbd>Ctrl</kbd> <kbd>,</kbd> | Switch between Claude and the editor |
+| Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>s</kbd> | Send the file or selection to Claude |
+| Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>r</kbd> | Resume a Claude conversation |
+| Neovim | <kbd>Space</kbd> <kbd>c</kbd> <kbd>y</kbd>, <kbd>Space</kbd> <kbd>c</kbd> <kbd>n</kbd> | Accept or reject a change from Claude |
 | Yazi | <kbd>1</kbd> to <kbd>9</kbd> | Start a relative motion, such as `5j` |
 
 </details>
@@ -296,6 +301,8 @@ scripts/check-public --all
 | `/create-private` | Help creating your private repo |
 | `/add-config` | Adding a tool, in the right repo |
 | `/check-public` | A privacy review before you publish |
+
+Claude Code also runs inside Neovim, through [claudecode.nvim](https://github.com/coder/claudecode.nvim), a community plugin.
 
 ## Troubleshooting
 
