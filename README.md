@@ -161,6 +161,8 @@ Not packages: [`.githooks`](.githooks), [`scripts`](scripts), [`templates`](temp
 | Shell | <kbd>Ctrl</kbd> <kbd>R</kbd> | Search history. <kbd>Ctrl</kbd> <kbd>Y</kbd> copies the selected command |
 | Shell | <kbd>Ctrl</kbd> <kbd>T</kbd> | Find a file. <kbd>Ctrl</kbd> <kbd>/</kbd> toggles the preview |
 | Shell | <kbd>Alt</kbd> <kbd>C</kbd> | Find a folder and go to it |
+| lazygit | <kbd>?</kbd> | List the keys for the current panel |
+| lazygit | <kbd>\|</kbd> | Switch between delta and plain diffs |
 | Neovim | <kbd>Space</kbd> <kbd>?</kbd> | Search all shortcuts |
 | Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>f</kbd> | Find a file |
 | Neovim | <kbd>Space</kbd> <kbd>f</kbd> <kbd>g</kbd> | Search text in the project |

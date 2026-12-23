@@ -232,8 +232,6 @@ cask "visual-studio-code"
 cask "warp"
 # Network protocol analyzer
 cask "wireshark-app"
-# Multiplayer code editor
-cask "zed"
 vscode "amazonwebservices.aws-toolkit-vscode"
 vscode "github.codespaces"
 vscode "github.remotehub"

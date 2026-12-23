@@ -1,1 +1,21 @@
 # Options: https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
+gui:
+  nerdFontsVersion: "3" # file and branch icons
+  showDivergenceFromBaseBranch: arrowAndNumber # how far a branch is behind main
+
+git:
+  diffRenderers:
+    # Side by side only when there is room. Line numbers are links that open the editor.
+    - command: >-
+        delta --no-gitconfig --paging=never --{{colorScheme}} --line-numbers
+        --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+        {{if gt .width 160}}--side-by-side{{end}}
+    - type: rawGit
+      name: plain
+
+os:
+  editPreset: nvim
+
+# Homebrew handles updates
+update:
+  method: never
